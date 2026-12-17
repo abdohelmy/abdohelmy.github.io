@@ -385,7 +385,7 @@ a.linkcard:hover { border-color: var(--accent); transform: translateY(-2px); box
 .xp-svg .xp-cursor { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
 .xp-svg .xp-hit { cursor: crosshair; }
 .xp-tip__row { display: flex; align-items: center; gap: .4rem; }
-.xp-tip__row span { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.xp-tip__row span { flex: 1; overflow-wrap: anywhere; white-space: normal; }
 .xp-tip__row b { font-family: var(--mono); }
 .xp-tip__sub { color: var(--muted); font-size: .68rem; margin: 0 0 .25rem 1.1rem; }
 .xp-empty { color: var(--muted); font-size: .88rem; padding: 2rem 1rem; text-align: center; }
@@ -438,7 +438,7 @@ a.linkcard:hover { border-color: var(--accent); transform: translateY(-2px); box
 .xp-tip__row--na { opacity: .6; }
 .xp-read__row { display: flex; align-items: center; gap: .35rem; min-width: 0; }
 .xp-read__row i { width: 10px; height: 4px; border-radius: 2px; flex: 0 0 auto; }
-.xp-read__row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.xp-read__row span { flex: 1; min-width: 0; overflow-wrap: anywhere; white-space: normal; color: var(--muted); }
 .xp-read__row b { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 .xp-panel--big .xp-read { font-size: .85rem; }
 .xp-panel--big .xp-read__rows { grid-template-columns: repeat(4, 1fr); }

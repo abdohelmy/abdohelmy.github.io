@@ -14,18 +14,18 @@ window.WANDB_SOURCE_URL = '';
 window.WB_RUN_LABELS = {
   'ns96bvqf': 'SFT Qwen2-Audio',
   'pqm5bi1k': 'Emo-TAG Qwen2-Audio',
-  'dvpgzyfm': 'Timestamp only · Qwen2-Audio-Instruct',
-  '7b9dyoxj': 'Emotion only · Qwen2-Audio-Instruct',
-  '8u8tabu6': 'SFT omni-7b',       // W&B name: Emo-Chrono-proj-omni-7b-default-org
-  '0ywhi7q8': 'SFT omni-3b',       // W&B name: Emo-Chrono-proj-omni-3b-default
-  'zdarrmxb': 'Emo-TAG omni-3b',   // W&B name: Emo-Chrono-proj-omni-3b
-  'svvpdrq1': 'Emo-TAG omni-7b'    // W&B name: Emo-Chrono-proj-1-omni
+  'dvpgzyfm': 'Emo-TAG w/o emotion loss',
+  '7b9dyoxj': 'Emo-TAG Qwen-Audio w/o timestamp loss',
+  '8u8tabu6': 'SFT Qwen 2.5 omni 7B',       // W&B name: Emo-Chrono-proj-omni-7b-default-org
+  '0ywhi7q8': 'SFT Qwen 2.5 omni 3B',       // W&B name: Emo-Chrono-proj-omni-3b-default
+  'zdarrmxb': 'Emo-TAG Qwen 2.5 omni 3B',   // W&B name: Emo-Chrono-proj-omni-3b
+  'svvpdrq1': 'Emo-TAG Qwen 2.5 omni 7B'    // W&B name: Emo-Chrono-proj-1-omni
 };
 
 window.WB_RUN_STYLE = {
-  // colour = backbone (blue: omni-7b, orange: omni-3b, green: Qwen2-Audio); pale = SFT, strong = Emo-TAG. Set dashed: true for a dashed line.
-  '8u8tabu6': { color: '#8aa6c8' },   // SFT omni-7b
-  'svvpdrq1': { color: '#1d5fd1' },   // Emo-TAG omni-7b
-  '0ywhi7q8': { color: '#dba27c' },   // SFT omni-3b
-  'zdarrmxb': { color: '#c2410c' }    // Emo-TAG omni-3b
+  // colour = backbone (blue: Qwen 2.5 omni 7B, orange: Qwen 2.5 omni 3B, green: Qwen2-Audio); pale = SFT, strong = Emo-TAG. Set dashed: true for a dashed line.
+  '8u8tabu6': { color: '#8aa6c8' },   // SFT Qwen 2.5 omni 7B
+  'svvpdrq1': { color: '#1d5fd1' },   // Emo-TAG Qwen 2.5 omni 7B
+  '0ywhi7q8': { color: '#dba27c' },   // SFT Qwen 2.5 omni 3B
+  'zdarrmxb': { color: '#c2410c' }    // Emo-TAG Qwen 2.5 omni 3B
 };

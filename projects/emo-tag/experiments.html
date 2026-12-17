@@ -17,7 +17,7 @@
 <meta name="citation_arxiv_id" content="2609.32804">
 <meta name="citation_pdf_url" content="https://arxiv.org/pdf/2609.32804">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Crect x='6' y='13' width='8' height='6' rx='2' fill='%23fff'/%3E%3Crect x='17' y='13' width='9' height='6' rx='2' fill='%23fbbf24'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/style.css?v=loss-labels">
 <script>
   // Apply the saved / preferred theme before first paint to avoid a flash.
   (function () {
@@ -89,8 +89,8 @@
       <summary>Run details</summary>
       <div class="table-wrap" id="xpRunTable"></div>
       <p class="muted small">The Qwen2-Audio baseline uses Emo-Chrono-proj-1-default-attention. Its audio, speech and tone attention curves use Emo-Chrono-proj-1-sft through step 5,550, with elapsed time from that run. Only the full Emo-TAG run logged masked attention for Qwen2-Audio.</p>
-      <p class="muted small">The Qwen2-Audio-Instruct variants omit either the timestamp objective (emotion only) or the emotion objective (timestamp only). Charts show only metrics each run logged.</p>
-      <p class="muted small">Emo-TAG omni-7b uses the resumed run for the final evaluation at step 4,800 and training after step 5,380 through 5,550. Elapsed training time is aligned at step 5,380.</p>
+      <p class="muted small">Both Emo-TAG variants use Qwen2-Audio-Instruct. One omits the timestamp loss and the other omits the emotion loss. Charts show only metrics each run logged.</p>
+      <p class="muted small">Emo-TAG Qwen 2.5 omni 7B uses the resumed run for the final evaluation at step 4,800 and training after step 5,380 through 5,550. Elapsed training time is aligned at step 5,380.</p>
     </details>
 
     <div class="wb xp" id="xp">
@@ -166,7 +166,7 @@
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="assets/js/config.js?v=20261217"></script>
+<script src="assets/js/config.js?v=loss-labels"></script>
 <script src="assets/data/wandb-report.js?v=20261217"></script>
 <script src="assets/js/main.js"></script>
 <script src="assets/js/experiments.js?v=ranked-last"></script>
