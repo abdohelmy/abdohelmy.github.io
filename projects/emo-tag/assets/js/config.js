@@ -14,6 +14,8 @@ window.WANDB_SOURCE_URL = '';
 window.WB_RUN_LABELS = {
   'ns96bvqf': 'SFT Qwen2-Audio',
   'pqm5bi1k': 'Emo-TAG Qwen2-Audio',
+  'dvpgzyfm': 'Timestamp only · Qwen2-Audio-Instruct',
+  '7b9dyoxj': 'Emotion only · Qwen2-Audio-Instruct',
   '8u8tabu6': 'SFT omni-7b',       // W&B name: Emo-Chrono-proj-omni-7b-default-org
   '0ywhi7q8': 'SFT omni-3b',       // W&B name: Emo-Chrono-proj-omni-3b-default
   'zdarrmxb': 'Emo-TAG omni-3b',   // W&B name: Emo-Chrono-proj-omni-3b
