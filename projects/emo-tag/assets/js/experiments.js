@@ -100,7 +100,7 @@
     var yt = niceTicks(y0, y1, opts.big ? 6 : 4), xt = niceTicks(x0, x1, W > 600 ? 8 : (W > 300 ? 5 : 4));
     var ystep = yt.length > 1 ? yt[1] - yt[0] : 0, xstep = xt.length > 1 ? xt[1] - xt[0] : 0;
     var id = 'xpc' + (++chartSeq);
-    var g = '<svg class="xp-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(metric + ' versus ' + (opts.x === 'time' ? 'time in hours' : 'training step')) + '" data-chart="' + id + '">';
+    var g = '<svg class="xp-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(metricLabel(metric) + ' versus ' + (opts.x === 'time' ? 'time in hours' : 'training step')) + '" data-chart="' + id + '">';
     yt.forEach(function (v) {
       var y = sy(v).toFixed(1);
       g += '<line class="xp-grid" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y + '" y2="' + y + '"/>' +
@@ -190,7 +190,7 @@
   }
   function tipHTML(panel, c, picks, stepV) {
     var rows = picks.filter(function (p) { return p.i >= 0; }).sort(function (a, b) { return b.s.ys[b.i] - a.s.ys[a.i]; });
-    var h = '<div class="xp-tip__head"><b>' + esc(panel.getAttribute('data-metric')) + '</b><span>step ' + stepV + (c.smooth ? ' · EMA ' + (+c.smooth).toFixed(2) : '') + '</span></div>';
+    var h = '<div class="xp-tip__head"><b>' + esc(metricLabel(panel.getAttribute('data-metric'))) + '</b><span>step ' + stepV + (c.smooth ? ' · EMA ' + (+c.smooth).toFixed(2) : '') + '</span></div>';
     rows.forEach(function (p) {
       var sub = (p.s.step[p.i] !== stepV ? 'step ' + p.s.step[p.i] + ' · ' : '') + p.s.hours[p.i].toFixed(2) + ' h';
       h += '<div class="xp-tip__row">' + swatch(p.s.run) + '<span>' + esc(runName(p.s.run)) + '</span><b>' + fmtVal(p.s.ys[p.i]) + '</b></div>' +
@@ -247,16 +247,61 @@
     hit.addEventListener('pointercancel', leave);
   }
 
-  function metricLabel(metric, sec) {
-    var parts = metric.split('/');
-    return parts.length > 1 && sec && sec.kind === 'eval' ? parts.slice(1).join('/') : (metric.indexOf('train/train/') === 0 ? metric.slice(12) : (metric.indexOf('train/') === 0 ? metric.slice(6) : metric));
+  // Keep the full W&B keys for data lookup, title tooltips and CSV exports.
+  // The final component identifies the same metric across dataset splits.
+  var metricTitles = {
+    emotion_only_emotion_hit_accuracy: 'Emo-Hit Accuracy',
+    emotion_only_emotion_accuracy: 'First-Emotion Accuracy',
+    single_span_emotion_hit_accuracy: 'Emo-Hit Accuracy',
+    single_span_emotion_accuracy: 'Emotion Segment Accuracy',
+    multi_span_emotion_segment_f1: 'Emotion Segment F1',
+    single_span_duration_f1: 'Emo-Duration F1',
+    multi_span_duration_f1: 'Emo-Duration F1',
+    timestamp_mean_iou: 'Mean Timestamp IoU',
+    'timestamp_iou_at_0.70': 'Timestamp Hit Rate (IoU ≥ 0.70)',
+    'single_span_span_f1_at_0.25': 'Span F1 @ 0.25 s',
+    'single_span_span_f1_at_0.50': 'Span F1 @ 0.50 s',
+    'multi_span_span_f1_at_0.25': 'Span F1 @ 0.25 s',
+    'multi_span_span_f1_at_0.50': 'Span F1 @ 0.50 s',
+
+    start_timestamp_distance_coefficient: 'Start Time Distance Coefficient',
+    end_timestamp_distance_coefficient: 'End Time Distance Coefficient',
+    start_timestamp_ce: 'Start Time Cross-Entropy',
+    end_timestamp_ce: 'End Time Cross-Entropy',
+    sft_ce: 'SFT Cross-Entropy',
+    emotion_ce: 'Emotion Cross-Entropy',
+    emotion_ce_per_span: 'Emotion Cross-Entropy per Span',
+    emotion_ce_tone_visible: 'Emotion Cross-Entropy (Tone Visible)',
+    emotion_ce_tone_masked: 'Emotion Cross-Entropy (Tone Masked)',
+    emotion_ce_tone_speech_visible: 'Emotion Cross-Entropy (Tone and Speech Visible)',
+    emotion_ce_tone_speech_masked: 'Emotion Cross-Entropy (Tone and Speech Masked)',
+    active_start_timestamp_loss_weight: 'Start Time Loss Weight',
+    active_end_timestamp_loss_weight: 'End Time Loss Weight',
+    active_sft_loss_weight: 'SFT Loss Weight',
+    active_emotion_loss_weight: 'Emotion Loss Weight',
+    loss: 'Training Loss',
+    learning_rate: 'Learning Rate',
+    grad_norm: 'Gradient Norm',
+    global_step: 'Training Step',
+    epoch: 'Epoch',
+
+    emotion_attention_audio_mass: 'Audio Attention Mass',
+    emotion_attention_speech_mass: 'Speech Attention Mass',
+    emotion_attention_tone_mass: 'Tone Attention Mass',
+    emotion_attention_masked_audio_mass: 'Audio Attention Mass (Masked Context)',
+    emotion_attention_masked_speech_mass: 'Speech Attention Mass (Masked Context)'
+  };
+
+  function metricLabel(metric) {
+    var key = metric.slice(metric.lastIndexOf('/') + 1);
+    return metricTitles[key] || key.replace(/_/g, ' ');
   }
-  function panelHTML(metric, sec) {
+
+  function panelHTML(metric) {
     return '<article class="xp-panel" data-metric="' + esc(metric) + '">' +
-      '<header><h4 title="' + esc(metric) + '">' + esc(metricLabel(metric, sec)) + '</h4>' +
-      '<button class="xp-zoom" type="button" aria-label="Enlarge ' + esc(metric) + '" title="Enlarge">' +
+      '<header><h4 title="' + esc(metric) + '">' + esc(metricLabel(metric)) + '</h4>' +
+      '<button class="xp-zoom" type="button" aria-label="Enlarge ' + esc(metricLabel(metric)) + '" title="Enlarge">' +
       '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></svg></button></header>' +
-      '<p class="xp-key">' + esc(metric) + '</p>' +
       '<div class="xp-chart"></div><div class="xp-read" aria-live="off"></div></article>';
   }
   function renderPanel(panel, secIdx, big) {
@@ -270,13 +315,13 @@
   }
 
   /* ---------------- summary table ---------------- */
-  function tableHTML(sec, metrics) {
+  function tableHTML(metrics) {
     var runs = R.runs.filter(function (r) { return !state.hidden[r.id]; });
     var h = '<div class="table-wrap"><table class="tbl xp-tbl"><thead><tr><th scope="col">Metric</th>';
     runs.forEach(function (r) { h += '<th scope="col">' + swatch(r, 'xp-sw') + esc(runName(r)) + '</th>'; });
     h += '</tr></thead><tbody>';
     metrics.forEach(function (metric) {
-      h += '<tr><td title="' + esc(metric) + '">' + esc(metricLabel(metric, sec)) + '</td>';
+      h += '<tr><td title="' + esc(metric) + '">' + esc(metricLabel(metric)) + '</td>';
       runs.forEach(function (r) {
         var s = getSeries(metric, r, 'step');
         if (!s) { h += '<td class="muted">—</td>'; return; }
@@ -296,7 +341,10 @@
   var prev = $('#xpPrev'), next = $('#xpNext'), xSeg = $('#xpX'), vSeg = $('#xpView'), smooth = $('#xpSmooth'), smoothVal = $('#xpSmoothVal');
   var filter = $('#xpFilter'), controls = $('#xpControls');
 
-  function matches(metric) { return !state.query || metric.toLowerCase().indexOf(state.query) >= 0; }
+  function matches(metric) {
+    return !state.query || metric.toLowerCase().indexOf(state.query) >= 0 ||
+      metricLabel(metric).toLowerCase().indexOf(state.query) >= 0;
+  }
 
   function renderList() {
     list.innerHTML = '';
@@ -327,7 +375,7 @@
         var ms = s.panels.filter(matches);
         if (!ms.length) return;
         total += ms.length;
-        html += '<h4 class="xp-group">' + esc(s.title) + '</h4><div class="xp-grid" data-sec="' + i + '">' + ms.map(function (m) { return panelHTML(m, s); }).join('') + '</div>';
+        html += '<h4 class="xp-group">' + esc(s.title) + '</h4><div class="xp-grid" data-sec="' + i + '">' + ms.map(panelHTML).join('') + '</div>';
       });
       countEl.textContent = 'Search';
       titleEl.textContent = total + ' panel' + (total === 1 ? '' : 's') + ' matching “' + state.query + '”';
@@ -341,8 +389,8 @@
       $$('button', vSeg).forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-view') === state.view)); });
       smooth.value = per.smooth; smoothVal.textContent = (+per.smooth).toFixed(2);
       grid.innerHTML = state.view === 'table'
-        ? tableHTML(sec, sec.panels)
-        : '<div class="xp-grid" data-sec="' + state.section + '">' + sec.panels.map(function (m) { return panelHTML(m, sec); }).join('') + '</div>';
+        ? tableHTML(sec.panels)
+        : '<div class="xp-grid" data-sec="' + state.section + '">' + sec.panels.map(panelHTML).join('') + '</div>';
     }
     $$('.xp-grid', grid).forEach(function (g) {
       var si = +g.getAttribute('data-sec');
@@ -387,8 +435,9 @@
   function openZoom(metric, secIdx) {
     if (!dlg || typeof dlg.showModal !== 'function') return;
     var sec = R.sections[secIdx], per = state.per[secIdx];
-    $('#xpDlgTitle').textContent = metric;
-    $('#xpDlgSub').textContent = sec.title + ' · x: ' + (per.x === 'time' ? 'time (hours)' : 'train/global_step') + (per.smooth ? ' · time-weighted EMA ' + (+per.smooth).toFixed(2) : ' · no smoothing');
+    $('#xpDlgTitle').textContent = metricLabel(metric);
+    $('#xpDlgTitle').title = metric;
+    $('#xpDlgSub').textContent = sec.title + ' · x: ' + (per.x === 'time' ? 'time (hours)' : 'training step') + (per.smooth ? ' · time-weighted EMA ' + (+per.smooth).toFixed(2) : ' · no smoothing');
     var body = $('#xpDlgBody');
     body.innerHTML = '<article class="xp-panel xp-panel--big" data-metric="' + esc(metric) + '"><div class="xp-chart"></div><div class="xp-read"></div></article>';
     dlg.showModal();
