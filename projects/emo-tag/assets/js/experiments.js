@@ -153,12 +153,16 @@
     });
     return h + '</div>';
   }
+  function descendingValue(a, b) {
+    // Rank the displayed (possibly smoothed) values, leaving missing runs last.
+    if (a.i < 0) return b.i < 0 ? 0 : 1;
+    if (b.i < 0) return -1;
+    return b.s.ys[b.i] - a.s.ys[a.i];
+  }
   function lastPicks(c) {
     return c.series.map(function (s) {
       return { s: s, i: s.y.length - 1 };
-    }).sort(function (a, b) {
-      return b.s.ys[b.i] - a.s.ys[a.i];
-    });
+    }).sort(descendingValue);
   }
   function showLast(panel) {
     var c = panel.__c, read = $('.xp-read', panel);
@@ -185,11 +189,12 @@
     var cx = cursorX != null ? cursorX : (c.xMode === 'step' && xs.length ? xs[0] : null);
     if (cx == null) cur.setAttribute('visibility', 'hidden');
     else { cx = Math.max(c.m.l, Math.min(c.W - c.m.r, cx)); cur.setAttribute('x1', cx); cur.setAttribute('x2', cx); cur.setAttribute('visibility', 'visible'); }
+    picks.sort(descendingValue);
     $('.xp-read', panel).innerHTML = readoutHTML(c, picks, 'At step ' + stepV);
     return picks;
   }
   function tipHTML(panel, c, picks, stepV) {
-    var rows = picks.filter(function (p) { return p.i >= 0; }).sort(function (a, b) { return b.s.ys[b.i] - a.s.ys[a.i]; });
+    var rows = picks.filter(function (p) { return p.i >= 0; });
     var h = '<div class="xp-tip__head"><b>' + esc(metricLabel(panel.getAttribute('data-metric'))) + '</b><span>step ' + stepV + (c.smooth ? ' · EMA ' + (+c.smooth).toFixed(2) : '') + '</span></div>';
     rows.forEach(function (p) {
       var sub = (p.s.step[p.i] !== stepV ? 'step ' + p.s.step[p.i] + ' · ' : '') + p.s.hours[p.i].toFixed(2) + ' h';
