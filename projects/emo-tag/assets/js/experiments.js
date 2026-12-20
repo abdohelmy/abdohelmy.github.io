@@ -219,15 +219,16 @@
     panel.__c = c;
     showLast(panel);
     if (!c.series.length) return;
-    var svg = $('svg', panel), hit = $('.xp-hit', panel);
+    var hit = $('.xp-hit', panel);
     function siblings() {
       var g = panel.parentNode;
       return g && g.classList.contains('xp-grid') ? $$('.xp-panel', g) : [panel];
     }
     function move(e) {
-      var rect = svg.getBoundingClientRect();
-      var px = (e.clientX - rect.left) / rect.width * c.W;
-      var xv = c.x0 + (px - c.m.l) / (c.W - c.m.l - c.m.r) * (c.x1 - c.x0);
+      // The hit rectangle covers just the plot, excluding axis labels and the zoom icon.
+      var rect = hit.getBoundingClientRect();
+      if (!rect.width) return;
+      var xv = c.x0 + (e.clientX - rect.left) / rect.width * (c.x1 - c.x0);
       // snap to the closest logged point of any visible run in this chart, then compare all runs at that training step
       var bestS = null, bestI = 0, bestD = Infinity;
       c.series.forEach(function (s) { var i = nearestIdx(s.x, xv), d = Math.abs(s.x[i] - xv); if (d < bestD) { bestD = d; bestS = s; bestI = i; } });
@@ -341,22 +342,30 @@
   var prev = $('#xpPrev'), next = $('#xpNext'), xSeg = $('#xpX'), vSeg = $('#xpView'), smooth = $('#xpSmooth'), smoothVal = $('#xpSmoothVal');
   var filter = $('#xpFilter'), controls = $('#xpControls');
 
+  // Keep the original section IDs and W&B keys for bookmarks and downloads.
+  function sectionTitle(section) {
+    return section.title.replace(/ · cleaned$/, ' · refined').replace(/ · multiple$/, ' · multi-span');
+  }
+  function matchingPanels(section) {
+    if (!state.query || sectionTitle(section).toLowerCase().indexOf(state.query) >= 0) return section.panels;
+    return section.panels.filter(matches);
+  }
   function matches(metric) {
-    return !state.query || metric.toLowerCase().indexOf(state.query) >= 0 ||
+    return metric.toLowerCase().indexOf(state.query) >= 0 ||
       metricLabel(metric).toLowerCase().indexOf(state.query) >= 0;
   }
 
   function renderList() {
     list.innerHTML = '';
     R.sections.forEach(function (s, i) {
-      var n = s.panels.filter(matches).length;
+      var n = matchingPanels(s).length;
       var li = document.createElement('li');
       var b = document.createElement('button');
       b.type = 'button'; b.className = 'wb__item xp__item'; b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(!state.query && i === state.section));
       if (state.query && !n) b.classList.add('is-dim');
       b.title = s.panels.length + ' charts · ' + (s.kind === 'eval' ? 'evaluation' : 'training') + ' metrics';
-      b.innerHTML = '<span class="wb__idx">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span><strong>' + esc(s.title) + '</strong>' +
+      b.innerHTML = '<span class="wb__idx">' + (i + 1 < 10 ? '0' : '') + (i + 1) + '</span><strong>' + esc(sectionTitle(s)) + '</strong>' +
         '<span class="tag">' + (state.query ? n + '/' + s.panels.length : s.panels.length) + '</span>';
       b.addEventListener('click', function () { filter.value = ''; state.query = ''; select(i, true); });
       li.appendChild(b); list.appendChild(li);
@@ -372,10 +381,10 @@
     if (searching) {
       var total = 0, html = '';
       R.sections.forEach(function (s, i) {
-        var ms = s.panels.filter(matches);
+        var ms = matchingPanels(s);
         if (!ms.length) return;
         total += ms.length;
-        html += '<h4 class="xp-group">' + esc(s.title) + '</h4><div class="xp-grid" data-sec="' + i + '">' + ms.map(panelHTML).join('') + '</div>';
+        html += '<h4 class="xp-group">' + esc(sectionTitle(s)) + '</h4><div class="xp-grid" data-sec="' + i + '">' + ms.map(panelHTML).join('') + '</div>';
       });
       countEl.textContent = 'Search';
       titleEl.textContent = total + ' panel' + (total === 1 ? '' : 's') + ' matching “' + state.query + '”';
@@ -383,7 +392,7 @@
       grid.innerHTML = html || '<div class="xp-empty">No metric matches this filter.</div>';
     } else {
       countEl.textContent = 'Section ' + (state.section + 1) + ' of ' + R.sections.length;
-      titleEl.textContent = sec.title;
+      titleEl.textContent = sectionTitle(sec);
       subEl.textContent = sec.panels.length + ' charts';
       $$('button', xSeg).forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-x') === per.x)); });
       $$('button', vSeg).forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-view') === state.view)); });
@@ -437,7 +446,7 @@
     var sec = R.sections[secIdx], per = state.per[secIdx];
     $('#xpDlgTitle').textContent = metricLabel(metric);
     $('#xpDlgTitle').title = metric;
-    $('#xpDlgSub').textContent = sec.title + ' · x: ' + (per.x === 'time' ? 'time (hours)' : 'training step') + (per.smooth ? ' · time-weighted EMA ' + (+per.smooth).toFixed(2) : ' · no smoothing');
+    $('#xpDlgSub').textContent = sectionTitle(sec) + ' · x: ' + (per.x === 'time' ? 'time (hours)' : 'training step') + (per.smooth ? ' · time-weighted EMA ' + (+per.smooth).toFixed(2) : ' · no smoothing');
     var body = $('#xpDlgBody');
     body.innerHTML = '<article class="xp-panel xp-panel--big" data-metric="' + esc(metric) + '"><div class="xp-chart"></div><div class="xp-read"></div></article>';
     dlg.showModal();
@@ -482,7 +491,7 @@
   $('#xpCsv').addEventListener('click', function () {
     if (state.query) {
       var ms = [];
-      R.sections.forEach(function (s) { s.panels.filter(matches).forEach(function (m) { ms.push(m); }); });
+      R.sections.forEach(function (s) { matchingPanels(s).forEach(function (m) { ms.push(m); }); });
       download('emo-tag-wandb-filtered.csv', csvFor(ms));
     } else {
       var sec = R.sections[state.section];
