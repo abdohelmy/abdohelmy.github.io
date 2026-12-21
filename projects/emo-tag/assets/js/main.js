@@ -44,7 +44,10 @@
       var ta = el('textarea');
       ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.select();
-      try { document.execCommand('copy'); done(); } catch (e) { toast('Copy failed — select the text manually'); }
+      var copied = false;
+      try { copied = document.execCommand('copy'); } catch (e) {}
+      if (copied) done();
+      else toast('Copy failed — select the text manually');
       document.body.removeChild(ta);
     }
   }
@@ -307,7 +310,18 @@
     dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target === img) dlg.close(); });
   })();
 
-  /* ---------------- BibTeX copy ---------------- */
+  /* ---------------- prompt and BibTeX copy ---------------- */
+  $$('.prompt-block').forEach(function (block) {
+    var heading = $('h3', block);
+    var prompt = $('code', block);
+    var section = $('h2', block.closest('section'));
+    var button = el('button', 'btn btn--small', 'Copy');
+    button.type = 'button';
+    button.setAttribute('aria-label', 'Copy ' + heading.textContent + ' · ' + section.innerText.replace(/\s+/g, ' '));
+    button.addEventListener('click', function () { copyText(prompt.textContent, 'Prompt copied'); });
+    heading.appendChild(button);
+  });
+
   if ($('#bibCopy')) $('#bibCopy').addEventListener('click', function () { copyText($('#bibText').textContent, 'BibTeX copied'); });
 
   /* ---------------- code link ---------------- */

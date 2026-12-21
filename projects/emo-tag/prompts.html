@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompts — Finding Emotions Where They Belong (EMO-TAG)</title>
+<meta name="description" content="System and user prompts from Appendix G of the EMO-TAG paper, including context ablations, evaluation, tone extraction and tone refinement.">
+<meta property="og:title" content="Finding Emotions Where They Belong: Masked Temporal Affective Grounding">
+<meta property="og:description" content="Audio emotion recognition reformulated as temporal affective grounding, with the M-TAG training objective and the EMO-TAG model.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="assets/figures/fig1.png">
+<meta name="citation_title" content="Finding Emotions Where They Belong: Rethinking Audio Emotion Recognition through Masked Temporal Affective Grounding">
+<meta name="citation_author" content="Mohamed, Abdelrahman">
+<meta name="citation_author" content="Hansen, Lars Kai">
+<meta name="citation_author" content="Tan, Zheng-Hua">
+<meta name="citation_publication_date" content="2026/09/26">
+<meta name="citation_arxiv_id" content="2609.32804">
+<meta name="citation_pdf_url" content="https://arxiv.org/pdf/2609.32804">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%234f46e5'/%3E%3Crect x='6' y='13' width='8' height='6' rx='2' fill='%23fff'/%3E%3Crect x='17' y='13' width='9' height='6' rx='2' fill='%23fbbf24'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="stylesheet" href="assets/css/prompts.css">
+<script>
+  // Apply the saved / preferred theme before first paint to avoid a flash.
+  (function () {
+    try {
+      var t = localStorage.getItem('theme');
+      if (!t) t = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {}
+  })();
+</script>
+</head>
+<body data-page="prompts">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="progress" aria-hidden="true"><div class="progress__bar" id="progressBar"></div></div>
+
+<nav class="profile-nav" aria-label="Personal website">
+  <a class="profile-name" href="../../">Abdelrahman Mohamed</a>
+  <div>
+    <a href="../../#research">Research</a>
+    <a href="../../#publications">Publications</a>
+    <a href="../../#experience">Experience</a>
+    <a href="../../#contact">Contact</a>
+  </div>
+</nav>
+<header class="nav" id="nav">
+  <div class="nav__inner">
+    <a class="nav__brand" href="index.html" aria-label="EMO-TAG — overview">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span>EMO-TAG</span>
+    </a>
+    <button class="nav__toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav__links" id="navLinks" aria-label="Pages">
+      <a href="index.html">Overview</a>
+      <a href="method.html">Method &amp; Data</a>
+      <a href="results.html">Results</a>
+      <a href="experiments.html">Experiments</a>
+      <a href="prompts.html" class="is-active" aria-current="page">Prompts</a>
+      <a href="index.html#bibtex">Cite</a>
+    </nav>
+    <div class="nav__actions">
+      <a class="btn btn--small btn--primary" href="https://arxiv.org/pdf/2609.32804" target="_blank" rel="noopener">Paper</a>
+      <button class="icon-btn" id="themeToggle" aria-label="Toggle dark mode" title="Toggle dark mode">
+        <svg class="i-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<div class="pagehead"><div class="container">
+  <a class="pagehead__back" href="index.html">← Finding Emotions Where They Belong</a>
+  <h1>Prompts</h1>
+  <p>These are the prompts from <a href="https://arxiv.org/pdf/2609.32804#page=40" target="_blank" rel="noopener">Appendix G</a>. Start with <a href="#full-context">full context</a> to see how EMO-TAG learns to describe each utterance.</p>
+</div></div>
+
+<div class="container prompt-layout">
+  <nav class="prompt-index" id="prompt-index" aria-label="Prompts by task">
+      <div>
+        <strong>Training and context ablations</strong>
+        <a href="#emotion-only" data-spy="emotion-only"><span>G.1.1</span>Emotion only</a>
+        <a href="#speech-emotion" data-spy="speech-emotion"><span>G.1.2</span>Speech and emotion</a>
+        <a href="#tone-emotion" data-spy="tone-emotion"><span>G.1.3</span>Tone and emotion</a>
+        <a href="#full-context" data-spy="full-context"><span>G.1.4</span>Full context</a>
+      </div>
+      <div>
+        <strong>Evaluation</strong>
+        <a href="#model-evaluation" data-spy="model-evaluation"><span>G.2</span>Model evaluation</a>
+        <a href="#evaluation-extractor" data-spy="evaluation-extractor"><span>G.2.1</span>Qwen3 evaluation extractor</a>
+      </div>
+      <div>
+        <strong>Tone extraction</strong>
+        <a href="#flamingo" data-spy="flamingo"><span>G.3.1</span>Flamingo</a>
+        <a href="#tone-extractor" data-spy="tone-extractor"><span>G.3.2</span>Qwen3 tone extractor</a>
+      </div>
+      <div>
+        <strong>Tone refinement</strong>
+        <a href="#tone-refinement" data-spy="tone-refinement"><span>G.4</span>ChatGPT tone refinement</a>
+      </div>
+  </nav>
+
+  <div class="prompt-list">
+      <section id="emotion-only" aria-labelledby="emotion-only-title">
+        <h2 id="emotion-only-title"><span class="num">G.1.1</span>Emotion only</h2>
+        <p>Predict the emotion and its start and end times for each segment.</p>
+        <div class="prompt-block">
+          <h3>System prompt</h3>
+          <pre><code>You are an affective audio expert in emotion recognition.
+
+Guidelines:
+- Focus only on the audio.
+- Use timestamp tokens exactly as provided.
+- Follow the requested output format exactly.</code></pre>
+        </div>
+        <div class="prompt-block">
+          <h3>User prompt</h3>
+          <pre><code>Analyze the input audio and generate one structured annotation for emotion recognition.
+
+Output the final emotion label for each segement.
+
+Output exactly in this format:
+From &lt;|0.00|&gt;s to &lt;|0.25|&gt;s,
+[emotion] emotion label.
+
+Requirements:
+- Use valid timestamp tokens such as &lt;|0.00|&gt;, &lt;|0.25|&gt;, &lt;|0.50|&gt;, and so on.
+- The emotion label must be the final affective interpretation of the audio.</code></pre>
+        </div>
+        <div class="prompt-links">
+          <a href="https://arxiv.org/pdf/2609.32804#page=40" target="_blank" rel="noopener">View page 40 in the paper ↗</a>
+          <a href="#prompt-index">All prompts ↑</a>
+        </div>
+      </section>
+
+      <section id="speech-emotion" aria-labelledby="speech-emotion-title">
+        <h2 id="speech-emotion-title"><span class="num">G.1.2</span>Speech and emotion</h2>
+        <p>Transcribe the speech before assigning an emotion to each segment.</p>
+        <div class="prompt-block">
+          <h3>System prompt</h3>
+          <pre><code>You are an affective audio expert in emotion recognition.
+
+Guidelines:
+- Focus only on the audio.
+- Infer speech before emotion.
+- Use timestamp tokens exactly as provided.
+- Follow the requested output format exactly.</code></pre>
+        </div>
+        <div class="prompt-block">
+          <h3>User prompt</h3>
+          <pre><code>Analyze the input audio and generate one structured annotation for emotion recognition.
+
+First determine the speaker’s speech, then output the final emotion label.
+
+Output exactly in this format:
+[speech] &lt;speakerX&gt;: "transcript" from &lt;|0.00|&gt;s to &lt;|0.25|&gt;s,
+[emotion] emotion label.
+
+Requirements:
+- Use valid timestamp tokens such as &lt;|0.00|&gt;, &lt;|0.25|&gt;, &lt;|0.50|&gt;, and so on.
+- The emotion label must be the final affective interpretation of the audio.</code></pre>
+        </div>
+        <div class="prompt-links">
+          <a href="https://arxiv.org/pdf/2609.32804#page=40" target="_blank" rel="noopener">View page 40 in the paper ↗</a>
+          <a href="#prompt-index">All prompts ↑</a>
+        </div>
+      </section>
+
+      <section id="tone-emotion" aria-labelledby="tone-emotion-title">
+        <h2 id="tone-emotion-title"><span class="num">G.1.3</span>Tone and emotion</h2>
+        <p>Describe the speaker’s delivery before assigning an emotion to each segment.</p>
+        <div class="prompt-block">
+          <h3>System prompt</h3>
+          <pre><code>You are an affective audio expert in emotion recognition.
+
+Guidelines:
+- Focus only on the audio.
+- Infer tone before emotion.
+- Use timestamp tokens exactly as provided.
+- Follow the requested output format exactly.</code></pre>
+        </div>
+        <div class="prompt-block">
+          <h3>User prompt</h3>
+          <pre><code>Analyze the input audio and generate one structured annotation for emotion recognition.
+
+First determine the speaker’s tone, then output the final emotion label.
+
+Output exactly in this format:
+[tone] &lt;speakerX&gt;: "tone description" from &lt;|0.00|&gt;s to &lt;|0.25|&gt;s,
+[emotion] emotion label.
+
+Requirements:
+- Use valid timestamp tokens such as &lt;|0.00|&gt;, &lt;|0.25|&gt;, &lt;|0.50|&gt;, and so on.
+- The emotion label must be the final affective interpretation of the audio.</code></pre>
+        </div>
+        <div class="prompt-links">
+          <a href="https://arxiv.org/pdf/2609.32804#page=41" target="_blank" rel="noopener">View page 41 in the paper ↗</a>
+          <a href="#prompt-index">All prompts ↑</a>
+        </div>
+      </section>
+
+      <section id="full-context" aria-labelledby="full-context-title">
+        <h2 id="full-context-title"><span class="num">G.1.4</span>Full context</h2>
+        <p>The full EMO-TAG training prompt asks for the transcript, timestamps, vocal tone and emotion in that order.</p>
+        <div class="prompt-block">
+          <h3>System prompt</h3>
+          <pre><code>You are an affective audio expert in emotion recognition.
+
+Guidelines:
+- Focus only on the audio.
+- Infer speech and tone before emotion.
+- Use timestamp tokens exactly as provided.
+- Follow the requested output format exactly.</code></pre>
+        </div>
+        <div class="prompt-block">
+          <h3>User prompt</h3>
+          <pre><code>Analyze the input audio and generate one structured annotation for emotion recognition.
+
+First determine the speaker’s speech and tone, then output the final emotion label.
+
+Output exactly in this format:
+[speech] &lt;speakerX&gt;: "transcript" from &lt;|0.00|&gt;s to &lt;|0.25|&gt;s, [tone] tone description, [emotion] emotion label.
+
+Requirements:
+- Use valid timestamp tokens such as &lt;|0.00|&gt;, &lt;|0.25|&gt;, &lt;|0.50|&gt;, and so on.
+- The tone description must describe the speaker’s audible vocal characteristics.
+- The emotion label must be the final affective interpretation of the audio.</code></pre>
+        </div>
+        <div class="prompt-links">
+          <a href="https://arxiv.org/pdf/2609.32804#page=41" target="_blank" rel="noopener">View page 41 in the paper ↗</a>
+          <a href="#prompt-index">All prompts ↑</a>
+        </div>
+      </section>
+
+      <section id="model-evaluation" aria-labelledby="model-evaluation-title">
+        <h2 id="model-evaluation-title"><span class="num">G.2</span>Model evaluation</h2>
+        <p>Keep each model’s original system prompt and use this user message with the recording.</p>
+        <div class="prompt-block">
+          <h3>User prompt</h3>
+          <pre><code>Listen to the audio and identify each spoken utterance.
+
+For each utterance, provide:
+- the spoken words
+- the start and end time in seconds
+- the speaker's emotion
+
+Emotion labels: neutral, happiness, sadness, anger, surprise, fear, disgust, frustration.</code></pre>
+        </div>
+        <div class="prompt-links">
+          <a href="https://arxiv.org/pdf/2609.32804#page=42" target="_blank" rel="noopener">View page 42 in the paper ↗</a>
+          <a href="#prompt-index">All prompts ↑</a>
+        </div>
+      </section>
+
+      <section id="evaluation-extractor" aria-labelledby="evaluation-extractor-title">
+        <h2 id="evaluation-extractor-title"><span class="num">G.2.1</span>Qwen3 evaluation extractor</h2>
+        <p>Replace <code>{model_output}</code> with the answer to score. Qwen3 extracts one JSON record per utterance.</p>
+        <p class="prompt-note">The printed schema leaves <code>start_sec</code> and <code>end_sec</code> blank. In the extracted JSON, use seconds as numbers or <code>null</code> for missing times.</p>
+        <div class="prompt-block">
+          <h3>System prompt</h3>
+          <pre><code>You are an information extraction system. You convert a model's free-form audio-emotion answer into JSON for evaluation. Extract only information stated or clearly implied by the model answer. Do not use outside knowledge and do not guess missing fields.</code></pre>
+        </div>
+        <div class="prompt-block">
+          <h3>User prompt</h3>
+          <pre><code>Extract structured fields from the model answer below.
+
+Allowed emotion labels:
+neutral, frustration, anger, sadness, happiness, surprise, fear, disgust
+
+Return ONLY valid JSON with this schema:
+{
+  "segments": [
+    {
+      "speech": "transcribed speech or null",
+      "emotion": "one allowed emotion label or null",
+      "start_sec": ,
+      "end_sec":
+    }
+  ]
+}
+
+Rules:
+- If there is no explicit or clearly implied emotion, use null for emotion.
+- If there is no timestamp or time range, use null for start_sec and end_sec.
+- If there are multiple utterances/spans, return multiple segments in order.
+- Convert timestamp tokens like &lt;|0.50|&gt; to seconds as numbers.
+- Do not invent timestamps, emotions, or speech.
+- Do not include markdown fences, comments, or explanations.
+
+Model answer:
+{model_output}</code></pre>
+        </div>
+        <div class="prompt-links">
+          <a href="https://arxiv.org/pdf/2609.32804#page=42" target="_blank" rel="noopener">View page 42 in the paper ↗</a>
+          <a href="#prompt-index">All prompts ↑</a>
+        </div>
+      </section>
+
+      <section id="flamingo" aria-labelledby="flamingo-title">
+        <h2 id="flamingo-title"><span class="num">G.3.1</span>Flamingo</h2>
+        <p>Flamingo listens to the recording and describes the speech and vocal delivery.</p>
+        <div class="prompt-block">
+          <h3>Prompt</h3>
+          <pre><code>Reason step by step with timestamps before answering. Listen to the speech and extract the spoken words and vocal tone. Do not infer the emotion label. For the tone be descreptive, mention emotional cues such as pitch, loudness, speaking rate, pauses, tension, laughter, pace, delivery, sighing, uncertainty, crying, shouting, whispering, or breathiness if audible. Focus on how the words are spoken, not just what is spoken. Be descriptive but do not add details not supported by the audio.</code></pre>
+        </div>
+        <div class="prompt-links">
+          <a href="https://arxiv.org/pdf/2609.32804#page=43" target="_blank" rel="noopener">View page 43 in the paper ↗</a>
+          <a href="#prompt-index">All prompts ↑</a>
+        </div>
+      </section>
+
+      <section id="tone-extractor" aria-labelledby="tone-extractor-title">
+        <h2 id="tone-extractor-title"><span class="num">G.3.2</span>Qwen3 tone extractor</h2>
+        <p>Use the reference emotion for <code>{emotion}</code> and Flamingo’s complete response for <code>{flamingo_raw}</code>.</p>
+        <div class="prompt-block">
+          <h3>Prompt</h3>
+          <pre><code>Extract the spoken speech and vocal tone from below.
+
+Return ONLY valid JSON with exactly these keys:
+{
+  "speech": "...",
+  "tone": "..."
+}
+
+Rules:
+- Use the full text, including any &lt;think&gt; trace.
+- The speech is the transcript/spoken words if present.
+- The speech is usually scattered in segments between quotation marks; concatenate quoted speech spans without repetition.
+- Focus on the main speaker only, ignore background laughter or other speakers if present.
+- The tone should summarize the vocal/acoustic delivery, not the semantic content.
+- Focus on the emotional and acoustic cues, including pitch, loudness, pace, pauses, tension, laughter, sighing, crying, shouting, whispering, breathiness, hesitation, trembling, or vocal strain, if present.
+- Do not add unnecessary explanation or preamble.
+- Do not add details that are not supported by the text.
+- If the tone is clearly inconsistent with the given emotion, output "wrong tone" as the tone.
+
+Emotion:
+{emotion}
+
+Text:
+{flamingo_raw}</code></pre>
+        </div>
+        <div class="prompt-links">
+          <a href="https://arxiv.org/pdf/2609.32804#page=43" target="_blank" rel="noopener">View page 43 in the paper ↗</a>
+          <a href="#prompt-index">All prompts ↑</a>
+        </div>
+      </section>
+
+      <section id="tone-refinement" aria-labelledby="tone-refinement-title">
+        <h2 id="tone-refinement-title"><span class="num">G.4</span>ChatGPT tone refinement</h2>
+        <p>Provide the emotion, the original description, the speaker’s reference values and acoustic measurements for five segments.</p>
+        <div class="prompt-block">
+          <h3>ChatGPT prompt</h3>
+          <pre><code>You are given a tone description, an emotion label, speaker-specific reference ranges, and acoustic features from five temporal segments.
+
+Rewrite the tone description as one concrete and informative sentence.
+
+Requirements:
+
+- Ground every stated cue in the supplied acoustic features.
+
+- Interpret pitch, loudness, and other features relative to the speaker’s low, mean, and high reference values.
+
+- Focus on emotion-relevant characteristics: pitch level and variation, loudness and its variation, speaking pace and pauses, voice quality, and changes across the utterance.
+
+- Use the existing tone description only as a semantic reference and correct it when it conflicts with the acoustic evidence.
+
+- Do not describe every segment separately. Summarize only meaningful changes across the five segments.
+
+- Follow this structure:
+
+“[overall delivery] with [pitch], [loudness], [pacing], and [voice quality]; [meaningful acoustic descriptions].”
+
+- Use 15-30 words, do not explicitly name the emotion, and return only the refined tone description.
+
+Emotion label:
+{emotion}
+
+Existing tone description:
+{original_tone}
+
+Speaker-specific reference values:
+{speaker_reference_values}
+
+Segments acoustic features:
+{segment_features}</code></pre>
+        </div>
+        <div class="prompt-links">
+          <a href="https://arxiv.org/pdf/2609.32804#page=44" target="_blank" rel="noopener">View page 44 in the paper ↗</a>
+          <a href="#prompt-index">All prompts ↑</a>
+        </div>
+      </section>
+  </div>
+</div>
+
+<nav class="pager" aria-label="Page navigation"><div class="container">
+  <a class="pager__link" href="experiments.html"><span>← Previous</span><strong>Experiments</strong></a>
+  <a class="pager__link pager__link--next" href="index.html#bibtex"><span>Next →</span><strong>Cite the paper</strong></a>
+</div></nav>
+</main>
+
+<footer class="footer">
+  <div class="container">
+    <p>Finding Emotions Where They Belong · Aalborg University · Technical University of Denmark · Pioneer Centre for AI</p>
+    <a href="#main" class="btn btn--small">Back to top ↑</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/main.js?v=prompts"></script>
+</body>
+</html>
