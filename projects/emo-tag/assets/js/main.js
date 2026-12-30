@@ -323,21 +323,4 @@
   });
 
   if ($('#bibCopy')) $('#bibCopy').addEventListener('click', function () { copyText($('#bibText').textContent, 'BibTeX copied'); });
-
-  /* ---------------- code link ---------------- */
-  (function () {
-    var url = (window.CODE_URL || '').trim();
-    if (!/^https:\/\//i.test(url)) return;
-    var btn = $('#codeBtn'), card = $('#codeCard');
-    if (btn) {
-      var a = el('a', 'btn', btn.innerHTML.replace(/<em>.*<\/em>/, ''));
-      a.href = url; a.target = '_blank'; a.rel = 'noopener';
-      btn.parentNode.replaceChild(a, btn);
-    }
-    if (card) {
-      var c = el('a', 'linkcard', '<strong>Code &amp; checkpoints</strong><span>' + esc(url.replace(/^https:\/\//, '')) + '</span>');
-      c.href = url; c.target = '_blank'; c.rel = 'noopener';
-      card.parentNode.replaceChild(c, card);
-    }
-  })();
 })();

@@ -1,7 +1,6 @@
 /*
- * config.js — the only file you need to edit to wire up external links and labels.
+ * Links and labels for the experiments page.
  *
- * CODE_URL          Public repository URL once the code is released ('' keeps the "coming soon" placeholder).
  * WANDB_SOURCE_URL  Optional public link to the original W&B report. If set, an "Open original report" link is
  *                   shown on the Experiments page. Leave '' to show no W&B link at all.
  *                   Do NOT paste a share link that contains "?accessToken=..." — that would publish the token.
@@ -9,7 +8,6 @@
  *                   under "Run details" on the Experiments page.
  * WB_RUN_STYLE      Line colour (and optional dashed: true) per run on the Experiments page.
  */
-window.CODE_URL = '';
 window.WANDB_SOURCE_URL = '';
 window.WB_RUN_LABELS = {
   'ns96bvqf': 'SFT Qwen2-Audio',

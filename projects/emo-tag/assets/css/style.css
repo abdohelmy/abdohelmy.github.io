@@ -97,9 +97,6 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 
 .btn:hover { border-color: var(--accent); transform: translateY(-1px); box-shadow: var(--shadow); }
 .btn--primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn--small { padding: .38rem .75rem; font-size: .85rem; border-radius: 9px; }
-.btn--disabled { opacity: .65; cursor: not-allowed; border-style: dashed; }
-.btn--disabled:hover { transform: none; box-shadow: none; border-color: var(--border); }
-.btn em { font-style: normal; font-weight: 500; color: var(--muted); }
 
 /* ---------- hero ---------- */
 .hero { padding: clamp(3rem, 8vw, 6rem) 0 clamp(2.5rem, 6vw, 4.5rem); text-align: center; background:
@@ -287,8 +284,6 @@ kbd { border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 
 a.linkcard:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
 .linkcard strong { display: block; margin-bottom: .2rem; }
 .linkcard span { font-size: .85rem; color: var(--muted); word-break: break-word; }
-.linkcard--ph { border-style: dashed; border-color: var(--warn-border); background: var(--warn-bg); }
-.linkcard--ph span { color: var(--warn-ink); }
 .footer { padding: 2rem 0; font-size: .88rem; color: var(--muted); }
 .footer .container { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
 .footer p { margin: 0; }
@@ -562,8 +557,6 @@ h2 .num::after { content: "|>"; opacity: .55; }
 .bar-row__fill { background: color-mix(in srgb, var(--muted) 55%, transparent); border-radius: 3px; }
 .bar-row__track { border-radius: 3px; }
 .tbl tr.is-ours td, .tbl tr.is-ours:hover td { background: var(--accent-soft); }
-.linkcard--ph { border-style: dashed; }
-.linkcard--ph span { color: var(--muted); }
 .explore .linkcard strong { color: var(--text); font-family: var(--display); font-size: 1.2rem; font-weight: 600; }
 .explore .linkcard:hover strong { color: var(--accent); }
 .takeaways .card h4 { font-family: var(--display); font-size: 1.15rem; font-weight: 600; }
